@@ -12,28 +12,43 @@ interface Schema {
   properties?: Record<string, Schema>;
   definitions?: Record<string, Schema>;
   anyOf?: Schema[];
+  oneOf?: Schema[];
   $ref?: string;
+  const?: unknown;
+  enum?: unknown[];
+  minimum?: number;
+  maximum?: number;
 }
 
-/** Every leaf key of the server's settings schema, dotted (`diagnostics.disabled`). */
-function schemaKeys(schema: Schema): string[] {
-  const definition = (node: Schema): Schema | undefined => {
-    const ref = node.$ref ?? node.anyOf?.find((n) => n.$ref)?.$ref;
-    return ref ? schema.definitions?.[ref.replace('#/definitions/', '')] : undefined;
-  };
-  const keys: string[] = [];
+/** The definition a node refers to, directly or as one branch of an `anyOf` with `null`. */
+function definition(schema: Schema, node: Schema): Schema | undefined {
+  const ref = node.$ref ?? node.anyOf?.find((n) => n.$ref)?.$ref;
+  return ref ? schema.definitions?.[ref.replace('#/definitions/', '')] : undefined;
+}
+
+/** Every leaf of the server's settings schema, by dotted key (`diagnostics.disabled`). */
+function schemaLeaves(schema: Schema): Map<string, Schema> {
+  const leaves = new Map<string, Schema>();
   for (const [key, node] of Object.entries(schema.properties ?? {})) {
     if (key === '$schema') {
       continue;
     }
-    const nested = definition(node)?.properties;
+    const nested = definition(schema, node)?.properties;
     if (nested) {
-      keys.push(...Object.keys(nested).map((sub) => `${key}.${sub}`));
+      for (const [sub, leaf] of Object.entries(nested)) {
+        leaves.set(`${key}.${sub}`, leaf);
+      }
     } else {
-      keys.push(key);
+      leaves.set(key, node);
     }
   }
-  return keys;
+  return leaves;
+}
+
+/** The values a leaf allows when it is a closed set (`enum`, or `oneOf` of `const`s). */
+function allowedValues(schema: Schema, leaf: Schema): unknown[] | undefined {
+  const target = definition(schema, leaf) ?? leaf;
+  return target.enum ?? target.oneOf?.map((n) => n.const);
 }
 
 describe('package.json', () => {
@@ -55,10 +70,30 @@ describe('package.json', () => {
     'declares every key of the bundled server settings schema',
     () => {
       const schema = JSON.parse(readFileSync(schemaPath, 'utf8')) as Schema;
-      const keys = schemaKeys(schema);
+      const keys = [...schemaLeaves(schema).keys()];
       expect(keys.length).toBeGreaterThan(5);
-      for (const key of keys) {
-        expect(declared, `nginx-conf-lang.${key}`).toHaveProperty([`nginx-conf-lang.${key}`]);
+      const missing = keys.filter((key) => !(`nginx-conf-lang.${key}` in declared));
+      expect(missing, 'server settings not declared in package.json').toEqual([]);
+    },
+  );
+
+  it.skipIf(!existsSync(schemaPath))(
+    'declares the ranges and values the bundled server settings schema allows',
+    () => {
+      const schema = JSON.parse(readFileSync(schemaPath, 'utf8')) as Schema;
+      for (const [key, leaf] of schemaLeaves(schema)) {
+        const name = `nginx-conf-lang.${key}`;
+        const ours = declared[name] as Schema | undefined;
+        if (!ours) {
+          continue; // reported by the test above
+        }
+        expect(ours.minimum, `${name} minimum`).toBe(leaf.minimum);
+        expect(ours.maximum, `${name} maximum`).toBe(leaf.maximum);
+        const values = allowedValues(schema, leaf);
+        if (values) {
+          // null is "not set" (A38), on top of what the schema allows.
+          expect(ours.enum, `${name} enum`).toEqual([...values, null]);
+        }
       }
     },
   );

@@ -87,6 +87,13 @@ server repository's name.
 }
 ```
 
+These match the formatter's defaults, and an end-to-end test checks that they do. They are static,
+so they stop matching once `format.*` is set, in the editor or in `nginx-conf.json`: typing and the
+ruler stay at 2 spaces and 100 columns while Format Document uses the settings. Users who change
+`format.*` set `editor.tabSize`, `editor.insertSpaces` and `editor.rulers` under `[nginx]` too, and
+the setting descriptions say so (A89 in the server decision log). Following the effective settings
+per document would need the server to report them; that waits for dogfooding to show it matters.
+
 ### Commands
 
 | command                      | calls                   | shows                                                                                                                                                         |
@@ -118,7 +125,14 @@ The extension exposes the server settings from [language-server.md][server-lsp] 
 `nginx-conf.schema.json` asset of the pinned release, bundled in the VSIX, so it works offline and
 always matches the bundled server. `nginx-conf.json` is JSONC, so the extension assigns it the
 `jsonc` language, where comments aren't errors. A unit test checks that every key of the bundled
-schema is declared, so bumping the pinned server shows which settings are new. Its own settings:
+schema is declared, with the schema's ranges and values, so bumping the pinned server shows which
+settings are new. Closed sets list `null` among their values (`"enum": ["space", "tab", null]`), or
+the declared default would fail its own enum.
+
+The formatter's options (`format.indentStyle`, `format.indentWidth` 1 to 8, `format.lineWidth` 40
+to 320) are declared like the rest. For them `nginx-conf.json` wins over the editor (A77), so the
+extension's settings only apply where the project leaves a key unset. They reach the running
+server without a restart. Its own settings:
 
 | key                               | meaning                                       |
 | --------------------------------- | --------------------------------------------- |

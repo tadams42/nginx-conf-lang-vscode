@@ -96,10 +96,10 @@ The server version is `serverVersion` in `package.json`, without the `v`:
 1. Set `serverVersion` to the new release, then `npm run fetch-server`.
 2. `npm test`. A failure in `manifest.test.ts` names server settings that are new in this release.
    Declare each one under `contributes.configuration` with `"type": [..., "null"]` and
-   `"default": null` (A38), with the description from the schema. The S18 formatter options
-   (`format.*`) arrive this way.
-3. `npm run test:e2e`. The formatting test compares against the bundled `nginx-conf fmt`, so it
-   follows formatter changes by itself.
+   `"default": null` (A38), with the description from the schema. A second test then compares
+   `minimum`, `maximum` and the values of closed sets with the schema; an `enum` lists `null` last.
+3. `npm run test:e2e`. The formatting tests compare against the bundled `nginx-conf fmt` (with
+   `--no-config` and the matching flags), so they follow formatter changes by themselves.
 4. If the server's release targets changed (its `docs/design/vscode-integration.md`), change
    `scripts/targets.mjs` and its test to match.
 5. Commit as `build: bumped server to v0.2.0` and release the extension (below).

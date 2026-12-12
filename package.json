@@ -26,7 +26,7 @@
   "extensionKind": [
     "workspace"
   ],
-  "serverVersion": "0.1.0-rc.2",
+  "serverVersion": "0.1.0-rc.3",
   "activationEvents": [],
   "main": "./dist/extension.js",
   "contributes": {
@@ -262,6 +262,49 @@
           ],
           "default": null,
           "description": "Show the values a block inherits."
+        },
+        "nginx-conf-lang.format.indentStyle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "space",
+            "tab",
+            null
+          ],
+          "enumItemLabels": [
+            "space",
+            "tab",
+            "not set"
+          ],
+          "enumDescriptions": [
+            "`indentWidth` spaces per level.",
+            "A tab per level. It counts as `indentWidth` columns, so a line's width doesn't depend on how wide an editor shows a tab.",
+            "Spaces, unless `nginx-conf.json` sets it."
+          ],
+          "default": null,
+          "markdownDescription": "What one level of indentation is made of. Not set: `space`. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.insertSpaces` under `[nginx]` to match."
+        },
+        "nginx-conf-lang.format.indentWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 8,
+          "default": null,
+          "markdownDescription": "Spaces per level, or the columns a tab counts as, 1 to 8. Not set: 2. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.tabSize` under `[nginx]` to match."
+        },
+        "nginx-conf-lang.format.lineWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 40,
+          "maximum": 320,
+          "default": null,
+          "markdownDescription": "The width directives are wrapped to and comments reflowed to, 40 to 320. Not set: 100. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. The ruler doesn't follow it: set `editor.rulers` under `[nginx]` to match."
         }
       }
     }
