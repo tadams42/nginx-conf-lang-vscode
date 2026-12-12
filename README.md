@@ -57,29 +57,5 @@ binary `server.path` points at. Changing `server.path` or `server.extraEnv` rest
 
 ## Development
 
-Node from `.node-version` (`fnm use`), then:
-
-```sh
-npm ci
-npm run fetch-server   # the pinned server release for this machine, into server/
-npm run compile        # type check
-npm test               # unit tests: target table, server path, grammar, manifest
-npm run test:e2e       # starts a VS Code instance (downloaded into .vscode-test/) and the server
-npm run package        # VSIX for this machine; `-- linux-x64 darwin-arm64` or `-- --all`
-```
-
-The server version is pinned by `serverVersion` in `package.json`. The scripts download that
-release's archives from nginx-conf-lang, check them against its `.sha256` files and cache them in
-`node_modules/.cache/nginx-conf/`.
-
-Three ways to try a change, none of which publishes anything:
-
-1. **F5** in VS Code opens an Extension Development Host with this checkout loaded. To work on the
-   server at the same time, set `nginx-conf-lang.server.path` there to
-   `~/projects/nginx-conf-lang/target/debug/nginx-conf` and run "nginx-conf: Restart server" after
-   each `cargo build`.
-2. **Local VSIX**: `npm run package`, then `code --install-extension <file>.vsix`. This is the
-   extension as users get it, in your own VS Code.
-3. **CI artifact**: every push packages all targets and keeps them as the run's `vsix` artifact
-   for 14 days. A `v*` tag that matches `version` in `package.json` creates a GitHub release
-   (prerelease) with the same files.
+Building, testing, trying a change in your own VS Code, updating the bundled server, releasing and
+publishing: [docs/development_notes.md](docs/development_notes.md).

@@ -2,7 +2,7 @@
 
 The VS Code extension for the `nginx-conf` language server. The server, its design docs and its
 decision log live in `~/projects/nginx-conf-lang`; `docs/design.md` here covers the extension side.
-Commands are in `README.md` ("Development"). Use `fnm` for Node.
+Commands, releasing and publishing are in `docs/development_notes.md`. Use `fnm` for Node.
 
 What an edit breaks without a test or build failing:
 
