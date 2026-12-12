@@ -2,7 +2,7 @@
   "name": "nginx-conf-lang",
   "displayName": "nginx-conf-lang",
   "description": "Language server and formatter for nginx configuration files",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "tadams42",
   "license": "MIT",
   "repository": {
@@ -221,7 +221,7 @@
             ]
           },
           "default": null,
-          "description": "Diagnostic code \u2192 severity."
+          "description": "Diagnostic code → severity."
         },
         "nginx-conf-lang.diagnostics.workspace": {
           "type": [
