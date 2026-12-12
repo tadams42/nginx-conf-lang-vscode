@@ -1,0 +1,10 @@
+# Everything is left out of the VSIX except the files below.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!language-configuration.json
+!syntaxes/**
+!dist/extension.js
+!server/**

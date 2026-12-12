@@ -1,0 +1,6 @@
+/scratchpad
+node_modules/
+dist/
+server/
+*.vsix
+.vscode-test/

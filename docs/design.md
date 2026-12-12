@@ -57,7 +57,9 @@ server doesn't cover (diff views, hovers, Markdown code blocks).
   grammar. The server's semantic tokens tell known from unknown names, and one list is easier to
   keep current than two.
 - Embed Lua in `*_by_lua_block` bodies through `embeddedLanguages` (`"meta.embedded.block.lua":
-"lua"`). VS Code ships a Lua grammar, so Lua bodies get highlighting with no extra work.
+"lua"`). VS Code ships a Lua grammar, so Lua bodies get highlighting with no extra work. That
+  grammar matches `{` and `}` one at a time, so the body's end would be the first `}` of a Lua
+  table: the nginx grammar nests braces itself around the included Lua grammar.
 - Also register the grammar for `nginx` fenced code blocks in Markdown (injection grammar), since
   hover text from the server uses it.
 
@@ -71,7 +73,9 @@ server doesn't cover (diff views, hovers, Markdown code blocks).
 
 ### Editor defaults
 
-Through `configurationDefaults`, so typing matches what the formatter will produce:
+Through `configurationDefaults`, so typing matches what the formatter will produce. The
+extension id is `tadams42.nginx-conf-lang`: the publisher of the author's other extension, and the
+server repository's name.
 
 ```jsonc
 "[nginx]": {
@@ -79,7 +83,7 @@ Through `configurationDefaults`, so typing matches what the formatter will produ
   "editor.insertSpaces": true,
   "editor.detectIndentation": false,
   "editor.rulers": [100],
-  "editor.defaultFormatter": "<publisher>.<extension-name>"
+  "editor.defaultFormatter": "tadams42.nginx-conf-lang"
 }
 ```
 
@@ -94,7 +98,8 @@ Through `configurationDefaults`, so typing matches what the formatter will produ
 | Show roots and include graph | `nginx/roots`           | tree view in the explorer side bar                                                                                                                            |
 | Reload workspace             | `nginx/reloadWorkspace` | -                                                                                                                                                             |
 
-The extension checks `experimental` capabilities before enabling a command, so an older server
+X1 built only "Restart server"; the rest wait for their custom requests in the server. The
+extension checks `experimental` capabilities before enabling a command, so an older server
 greys out commands it doesn't support instead of failing.
 
 ### Status bar
@@ -109,26 +114,47 @@ The extension exposes the server settings from [language-server.md][server-lsp] 
 `nginx-conf-lang.*` and passes them through unchanged. Every project key that can also be set in
 `nginx-conf.json` is declared with a `null` default, so the server can tell "not set" from
 "set to the default" and let the project file win (A38). The extension also contributes
-`jsonValidation` for `nginx-conf.json` with the schema from the server repository. Its own settings:
+`jsonValidation` for `nginx-conf.json` with the schema from the server repository: the
+`nginx-conf.schema.json` asset of the pinned release, bundled in the VSIX, so it works offline and
+always matches the bundled server. `nginx-conf.json` is JSONC, so the extension assigns it the
+`jsonc` language, where comments aren't errors. A unit test checks that every key of the bundled
+schema is declared, so bumping the pinned server shows which settings are new. Its own settings:
 
-| key                               | meaning                                    |
-| --------------------------------- | ------------------------------------------ |
-| `nginx-conf-lang.server.path`     | use this binary instead of the bundled one |
-| `nginx-conf-lang.server.extraEnv` | environment for the server (log level)     |
-| `nginx-conf-lang.trace.server`    | standard LSP trace setting                 |
+| key                               | meaning                                       |
+| --------------------------------- | --------------------------------------------- |
+| `nginx-conf-lang.server.path`     | use this binary instead of the bundled one    |
+| `nginx-conf-lang.server.extraEnv` | environment for the server (`NGINX_CONF_LOG`) |
+| `nginx-conf-lang.trace.server`    | standard LSP trace setting                    |
+
+Changing `server.path` or `server.extraEnv` restarts the server, since both are read when it
+starts. The rest reach the running server through `workspace/configuration`.
 
 ## Packaging and publishing
 
-Its CI downloads the release assets of a pinned server version, packages one VSIX per target
-(`vsce package --target <target>`), and publishes to both the VS Code Marketplace and Open VSX
-(VSCodium, Cursor, Gitpod). A VSIX without a binary for other platforms requires `server.path`.
+`serverVersion` in `package.json` pins the server release. The scripts download its archive for a
+target, check it against the release's `.sha256` file, and put the binary, its licence and notice
+files and the settings schema into `server/`. Then `vsce package --target <target>` makes one VSIX
+per target. An optional target missing from the server release (`win32-arm64`, A82) is skipped.
+A VSIX without a binary for other platforms requires `server.path`.
+
+For now the VSIX files are not published to the VS Code Marketplace or Open VSX (A84 in the server
+decision log). CI packages every target on each push and keeps them as a run artifact, and a `v*`
+tag creates a GitHub release (marked prerelease) with them attached. Installing from a VSIX gives
+the same extension the marketplaces would. Publishing to both (Open VSX serves VSCodium, Cursor,
+Gitpod) is one more step in the release workflow, added when the extension is ready for other
+users.
+
+Testing needs no release at all: unit tests (vitest) cover the target table, the server path, the
+grammar (tokenized with `vscode-textmate`) and the manifest; end-to-end tests (`@vscode/test-cli`)
+start VS Code with the extension and the bundled server, then format, hover and wait for a syntax
+error.
 
 The extension's `extensionKind` is `["workspace"]`, so on Remote-SSH, WSL and dev containers it runs
 on the remote side, next to the files.
 
 ## Versioning between the two repositories
 
-- The extension pins an exact server version and bundles it. Users never mix versions unless they
+- The extension pins an exact server version (`serverVersion`) and bundles it. Users never mix versions unless they
   set `server.path`.
 - The server reports its version in `InitializeResult.serverInfo`. With a custom `server.path`, the
   extension logs it and relies on `experimental` capabilities, not on version numbers.

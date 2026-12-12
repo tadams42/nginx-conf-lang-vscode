@@ -1,0 +1,195 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "nginx",
+  "scopeName": "source.nginx",
+  "comment": "Generic on purpose: any word at statement start is a directive name. The language server's semantic tokens tell known names from unknown ones (docs/design.md, Grammar).",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#lua-block"
+    },
+    {
+      "include": "#directive"
+    },
+    {
+      "include": "#braces"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "comment": "A # starts a comment only where a token can start, so foo#bar is one word.",
+      "match": "(?:^|(?<=[\\s;{}]))(#).*$",
+      "name": "comment.line.number-sign.nginx",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.nginx"
+        }
+      }
+    },
+    "braces": {
+      "patterns": [
+        {
+          "match": "\\{",
+          "name": "punctuation.section.block.begin.nginx"
+        },
+        {
+          "match": "\\}",
+          "name": "punctuation.section.block.end.nginx"
+        }
+      ]
+    },
+    "directive": {
+      "begin": "(?:^|(?<=[;{}]))\\s*((?:[^\\s;{}#\\\"'\\\\]|\\\\.)(?:[^\\s;{}\\\"'\\\\]|\\\\.)*)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.directive.nginx"
+        }
+      },
+      "end": "(;)|(?=[{}])",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.terminator.statement.nginx"
+        }
+      },
+      "name": "meta.directive.nginx",
+      "patterns": [
+        {
+          "include": "#arguments"
+        }
+      ]
+    },
+    "lua-block": {
+      "comment": "A *_by_lua_block body is Lua up to its matching }, as for lua-nginx-module's scanner. Lua's own grammar matches braces one at a time, so #lua-braces does the nesting.",
+      "begin": "(?:^|(?<=[;{}]))\\s*([A-Za-z0-9_]+_by_lua_block)(?=[\\s{]|$)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.directive.nginx"
+        }
+      },
+      "end": "(?<=\\})",
+      "name": "meta.directive.nginx",
+      "patterns": [
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.block.begin.nginx"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.block.end.nginx"
+            }
+          },
+          "contentName": "meta.embedded.block.lua",
+          "patterns": [
+            {
+              "include": "#lua-braces"
+            },
+            {
+              "include": "source.lua"
+            }
+          ]
+        },
+        {
+          "include": "#arguments"
+        }
+      ]
+    },
+    "lua-braces": {
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.table.begin.lua"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.table.end.lua"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#lua-braces"
+        },
+        {
+          "include": "source.lua"
+        }
+      ]
+    },
+    "arguments": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string-double"
+        },
+        {
+          "include": "#string-single"
+        },
+        {
+          "include": "#variable"
+        },
+        {
+          "include": "#escape"
+        },
+        {
+          "match": "(?<=\\s)(=|~\\*?|\\^~)(?=\\s)",
+          "name": "keyword.operator.modifier.nginx"
+        },
+        {
+          "match": "(?<![^\\s])(on|off)(?![^\\s;{}])",
+          "name": "constant.language.boolean.nginx"
+        },
+        {
+          "match": "(?<![^\\s:=])\\d+(?:\\.\\d+)?(?:ms|[kKmMgGsShHdDwWyY])?(?![^\\s;{}])",
+          "name": "constant.numeric.nginx"
+        }
+      ]
+    },
+    "escape": {
+      "match": "\\\\.",
+      "name": "constant.character.escape.nginx"
+    },
+    "variable": {
+      "match": "(\\$)(?:\\{\\w+\\}|\\w+)",
+      "name": "variable.other.nginx",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.variable.nginx"
+        }
+      }
+    },
+    "string-double": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.nginx",
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#variable"
+        }
+      ]
+    },
+    "string-single": {
+      "begin": "'",
+      "end": "'",
+      "name": "string.quoted.single.nginx",
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#variable"
+        }
+      ]
+    }
+  }
+}

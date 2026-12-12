@@ -1,0 +1,295 @@
+{
+  "name": "nginx-conf-lang",
+  "displayName": "nginx-conf-lang",
+  "description": "Language server and formatter for nginx configuration files",
+  "version": "0.0.1",
+  "publisher": "tadams42",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tadams42/nginx-conf-lang-vscode"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Linters"
+  ],
+  "keywords": [
+    "nginx",
+    "openresty",
+    "language server",
+    "formatter"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "serverVersion": "0.1.0-rc.2",
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "nginx",
+        "aliases": [
+          "Nginx",
+          "nginx"
+        ],
+        "filenames": [
+          "nginx.conf",
+          "mime.types",
+          "fastcgi_params",
+          "fastcgi.conf",
+          "scgi_params",
+          "uwsgi_params",
+          "proxy_params"
+        ],
+        "filenamePatterns": [
+          "**/nginx/**/*.conf",
+          "**/sites-available/*",
+          "**/sites-enabled/*",
+          "**/conf.d/*.conf",
+          "**/snippets/*.conf",
+          "*.nginx",
+          "*.nginxconf",
+          "**/nginx/**/*.template"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "jsonc",
+        "filenames": [
+          "nginx-conf.json"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nginx",
+        "scopeName": "source.nginx",
+        "path": "./syntaxes/nginx.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.lua": "lua"
+        }
+      },
+      {
+        "scopeName": "markdown.nginx.codeblock",
+        "path": "./syntaxes/nginx.markdown.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.nginx": "nginx"
+        }
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "nginx-conf.json",
+        "url": "./server/nginx-conf.schema.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[nginx]": {
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.rulers": [
+          100
+        ],
+        "editor.defaultFormatter": "tadams42.nginx-conf-lang"
+      }
+    },
+    "commands": [
+      {
+        "command": "nginx-conf-lang.restartServer",
+        "title": "Restart server",
+        "category": "nginx-conf"
+      }
+    ],
+    "configuration": {
+      "title": "nginx-conf",
+      "properties": {
+        "nginx-conf-lang.server.path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "scope": "machine-overridable",
+          "markdownDescription": "Path to an `nginx-conf` binary to use instead of the bundled one. The extension starts it as `nginx-conf lsp`. A leading `~` is the home directory."
+        },
+        "nginx-conf-lang.server.extraEnv": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": null,
+          "markdownDescription": "Environment variables for the server, such as `{\"NGINX_CONF_LOG\": \"debug\"}`. The log goes to the `nginx-conf` output channel."
+        },
+        "nginx-conf-lang.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the messages between VS Code and the language server."
+        },
+        "nginx-conf-lang.roots": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null,
+          "markdownDescription": "Root config files, the ones nginx is started with. Not set: discovered from the workspace. `nginx-conf.json` wins over this setting."
+        },
+        "nginx-conf-lang.pathMappings": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": null,
+          "markdownDescription": "Where the configuration is deployed, mapped to where it is in the workspace, such as `{\"/etc/nginx\": \"deploy/nginx\"}`."
+        },
+        "nginx-conf-lang.version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+(\\.[0-9]+){0,2}$",
+          "default": null,
+          "markdownDescription": "The nginx version the configuration targets, such as `1.26`. Not set: the newest stable release known."
+        },
+        "nginx-conf-lang.modules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null,
+          "markdownDescription": "Third-party modules to enable, by short name (`lua`, `headers-more`). Not set: all bundled modules."
+        },
+        "nginx-conf-lang.extraDirectives": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null,
+          "description": "Module definition files (TOML) with more directives."
+        },
+        "nginx-conf-lang.diagnostics.disabled": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null,
+          "description": "Diagnostic codes to turn off."
+        },
+        "nginx-conf-lang.diagnostics.severity": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info",
+              "hint"
+            ]
+          },
+          "default": null,
+          "description": "Diagnostic code \u2192 severity."
+        },
+        "nginx-conf-lang.diagnostics.workspace": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "description": "Report diagnostics for every file reachable from a root, not just open ones."
+        },
+        "nginx-conf-lang.lints.enable": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "description": "Report pitfall lints."
+        },
+        "nginx-conf-lang.checkPaths": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "description": "Warn when files named by path arguments don't exist."
+        },
+        "nginx-conf-lang.inlayHints.closingBrace": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "description": "Show which block a closing brace ends."
+        },
+        "nginx-conf-lang.inlayHints.effectiveValues": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "description": "Show the values a block inherits."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc --noEmit",
+    "bundle": "node esbuild.mjs",
+    "bundle:watch": "node esbuild.mjs --watch",
+    "vscode:prepublish": "node esbuild.mjs --minify",
+    "fetch-server": "node scripts/fetch-server.mjs",
+    "package": "node scripts/package.mjs",
+    "test": "vitest run",
+    "test:e2e": "node esbuild.mjs && vscode-test"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.91.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.1",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.8",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}
