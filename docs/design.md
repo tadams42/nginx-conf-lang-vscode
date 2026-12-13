@@ -79,7 +79,7 @@ server repository's name.
 
 ```jsonc
 "[nginx]": {
-  "editor.tabSize": 2,
+  "editor.tabSize": 4,
   "editor.insertSpaces": true,
   "editor.detectIndentation": false,
   "editor.rulers": [100],
@@ -89,7 +89,7 @@ server repository's name.
 
 These match the formatter's defaults, and an end-to-end test checks that they do. They are static,
 so they stop matching once `format.*` is set, in the editor or in `nginx-conf.json`: typing and the
-ruler stay at 2 spaces and 100 columns while Format Document uses the settings. Users who change
+ruler stay at 4 spaces and 100 columns while Format Document uses the settings. Users who change
 `format.*` set `editor.tabSize`, `editor.insertSpaces` and `editor.rulers` under `[nginx]` too, and
 the setting descriptions say so (A89 in the server decision log). Following the effective settings
 per document would need the server to report them; that waits for dogfooding to show it matters.

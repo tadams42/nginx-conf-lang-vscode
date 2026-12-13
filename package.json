@@ -93,7 +93,7 @@
     ],
     "configurationDefaults": {
       "[nginx]": {
-        "editor.tabSize": 2,
+        "editor.tabSize": 4,
         "editor.insertSpaces": true,
         "editor.detectIndentation": false,
         "editor.rulers": [
@@ -294,7 +294,7 @@
           "minimum": 1,
           "maximum": 8,
           "default": null,
-          "markdownDescription": "Spaces per level, or the columns a tab counts as, 1 to 8. Not set: 2. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.tabSize` under `[nginx]` to match."
+          "markdownDescription": "Spaces per level, or the columns a tab counts as, 1 to 8. Not set: 4. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.tabSize` under `[nginx]` to match."
         },
         "nginx-conf-lang.format.lineWidth": {
           "type": [
