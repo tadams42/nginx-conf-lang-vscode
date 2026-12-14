@@ -7,7 +7,8 @@ bundled, so there is nothing else to install.
 - syntax highlighting, with Lua highlighted inside `*_by_lua_block` bodies
 - formatting (Format Document), syntax errors, hover documentation, directive completion, outline
   and folding, all from the language server
-- validation of `nginx-conf.json` project settings files
+- validation of `nginx-conf-lang.json` project settings files, and of `nginx-conf-lang.toml` ones
+  with the Even Better TOML extension installed
 
 Design: [docs/design.md](docs/design.md).
 
@@ -49,8 +50,8 @@ compete with this one for the same files.
 | `nginx-conf-lang.trace.server`    | log the LSP messages to the `nginx-conf` output channel           |
 
 The other `nginx-conf-lang.*` settings are the server's own, described in the settings UI. The
-same keys can be set per project in an `nginx-conf.json` at the top of the workspace folder, which
-wins over the editor settings.
+same keys can be set per project in an `nginx-conf-lang.toml` (keys in kebab-case) or
+`nginx-conf-lang.json` at the top of the workspace folder, which wins over the editor settings.
 
 The command "nginx-conf: Restart server" restarts the server, for example after rebuilding the
 binary `server.path` points at. Changing `server.path` or `server.extraEnv` restarts it too.

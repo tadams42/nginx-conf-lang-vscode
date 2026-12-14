@@ -10,9 +10,11 @@ What an edit breaks without a test or build failing:
   from the release pinned by `serverVersion` in `package.json`. `npm run package -- --all` leaves
   the last target's binary there, so run `npm run fetch-server` again before F5 or `test:e2e`.
 - **The manifest test skips without `server/`.** `src/manifest.test.ts` checks that every key of
-  the bundled `nginx-conf.schema.json` is declared under `nginx-conf-lang.*`. CI fetches the server
+  the bundled `nginx-conf-lang.schema.json` is declared under `nginx-conf-lang.*`. CI fetches the server
   first; locally, fetch it before trusting a green `npm test`. After bumping `serverVersion`, a
   failure there means new server settings to declare, each with `"default": null` (A38).
+- **`tomlValidation`'s URL names the pinned server release** (Even Better TOML can't take a
+  relative one). A unit test checks it against `serverVersion`; bump both together.
 - **The target table** in `scripts/targets.mjs` copies the one in the server's
   `docs/design/vscode-integration.md`. Change both together.
 - **The language's `filenames` and `filenamePatterns`** in `package.json` are copied by

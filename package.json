@@ -26,7 +26,7 @@
   "extensionKind": [
     "workspace"
   ],
-  "serverVersion": "0.1.0-rc.3",
+  "serverVersion": "0.2.0",
   "activationEvents": [],
   "main": "./dist/extension.js",
   "contributes": {
@@ -61,7 +61,8 @@
       {
         "id": "jsonc",
         "filenames": [
-          "nginx-conf.json"
+          "nginx-conf-lang.json",
+          ".nginx-conf-lang.json"
         ]
       }
     ],
@@ -87,8 +88,20 @@
     ],
     "jsonValidation": [
       {
-        "fileMatch": "nginx-conf.json",
-        "url": "./server/nginx-conf.schema.json"
+        "fileMatch": [
+          "nginx-conf-lang.json",
+          ".nginx-conf-lang.json"
+        ],
+        "url": "./server/nginx-conf-lang.schema.json"
+      }
+    ],
+    "tomlValidation": [
+      {
+        "fileMatch": [
+          "nginx-conf-lang.toml",
+          ".nginx-conf-lang.toml"
+        ],
+        "url": "https://github.com/tadams42/nginx-conf-lang/releases/download/v0.2.0/nginx-conf-lang.toml.schema.json"
       }
     ],
     "configurationDefaults": {
@@ -151,7 +164,7 @@
             "type": "string"
           },
           "default": null,
-          "markdownDescription": "Root config files, the ones nginx is started with. Not set: discovered from the workspace. `nginx-conf.json` wins over this setting."
+          "markdownDescription": "Root config files, the ones nginx is started with. Not set: discovered from the workspace. The project settings file wins over this setting."
         },
         "nginx-conf-lang.pathMappings": {
           "type": [
@@ -281,10 +294,10 @@
           "enumDescriptions": [
             "`indentWidth` spaces per level.",
             "A tab per level. It counts as `indentWidth` columns, so a line's width doesn't depend on how wide an editor shows a tab.",
-            "Spaces, unless `nginx-conf.json` sets it."
+            "Spaces, unless the project settings file sets it."
           ],
           "default": null,
-          "markdownDescription": "What one level of indentation is made of. Not set: `space`. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.insertSpaces` under `[nginx]` to match."
+          "markdownDescription": "What one level of indentation is made of. Not set: `space`. Where the project settings file sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.insertSpaces` under `[nginx]` to match."
         },
         "nginx-conf-lang.format.indentWidth": {
           "type": [
@@ -294,7 +307,7 @@
           "minimum": 1,
           "maximum": 8,
           "default": null,
-          "markdownDescription": "Spaces per level, or the columns a tab counts as, 1 to 8. Not set: 4. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.tabSize` under `[nginx]` to match."
+          "markdownDescription": "Spaces per level, or the columns a tab counts as, 1 to 8. Not set: 4. Where the project settings file sets it, the file wins, so the editor formats like `nginx-conf fmt` does. Typing doesn't follow it: set `editor.tabSize` under `[nginx]` to match."
         },
         "nginx-conf-lang.format.lineWidth": {
           "type": [
@@ -304,7 +317,7 @@
           "minimum": 40,
           "maximum": 320,
           "default": null,
-          "markdownDescription": "The width directives are wrapped to and comments reflowed to, 40 to 320. Not set: 100. Where `nginx-conf.json` sets it, the file wins, so the editor formats like `nginx-conf fmt` does. The ruler doesn't follow it: set `editor.rulers` under `[nginx]` to match."
+          "markdownDescription": "The width directives are wrapped to and comments reflowed to, 40 to 320. Not set: 100. Where the project settings file sets it, the file wins, so the editor formats like `nginx-conf fmt` does. The ruler doesn't follow it: set `editor.rulers` under `[nginx]` to match."
         }
       }
     }

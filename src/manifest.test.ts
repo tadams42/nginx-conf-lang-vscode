@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const root = join(__dirname, '..');
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const declared: Record<string, unknown> = manifest.contributes.configuration.properties;
-const schemaPath = join(root, 'server', 'nginx-conf.schema.json');
+const schemaPath = join(root, 'server', 'nginx-conf-lang.schema.json');
 
 interface Schema {
   properties?: Record<string, Schema>;
@@ -55,6 +55,17 @@ describe('package.json', () => {
   it('makes this extension the default formatter for nginx', () => {
     const defaults = manifest.contributes.configurationDefaults['[nginx]'];
     expect(defaults['editor.defaultFormatter']).toBe(`${manifest.publisher}.${manifest.name}`);
+  });
+
+  // Even Better TOML sends the URL to its server as written, so it can't be relative to the
+  // extension like jsonValidation's: it names the pinned release's asset instead (D104).
+  it('points tomlValidation at the pinned release', () => {
+    expect(manifest.contributes.tomlValidation).toEqual([
+      {
+        fileMatch: ['nginx-conf-lang.toml', '.nginx-conf-lang.toml'],
+        url: `https://github.com/tadams42/nginx-conf-lang/releases/download/v${manifest.serverVersion}/nginx-conf-lang.toml.schema.json`,
+      },
+    ]);
   });
 
   it('declares every server setting with a null default (A38)', () => {

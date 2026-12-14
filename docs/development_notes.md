@@ -25,7 +25,7 @@ signing, which this repository doesn't do.
 | `scripts/targets.mjs`       | VS Code target → server release archive, a copy of the server's table       |
 | `scripts/fetch-server.mjs`  | puts the pinned server release for one target into `server/`                |
 | `scripts/package.mjs`       | one VSIX per target                                                         |
-| `server/`                   | downloaded, ignored by git: binary, notices, `nginx-conf.schema.json`       |
+| `server/`                   | downloaded, ignored by git: binary, notices, the two settings schemas       |
 | `test-fixtures/`            | the workspace the end-to-end tests open                                     |
 
 The design is in `docs/design.md`. Decisions that involve the server (ids such as A84) are in the
@@ -44,7 +44,7 @@ npm run package        # VSIX for this machine; `-- darwin-arm64 win32-x64` or `
 Things to know:
 
 - **Fetch the server first.** `src/manifest.test.ts` checks every key of the bundled
-  `server/nginx-conf.schema.json` against the settings `package.json` declares. Without `server/`
+  `server/nginx-conf-lang.schema.json` against the settings `package.json` declares. Without `server/`
   that test is _skipped_, and `npm test` is still green.
 - **`npm run package -- --all` leaves the last target's binary in `server/`** (a Windows one). Run
   `npm run fetch-server` again before F5 or `test:e2e`.

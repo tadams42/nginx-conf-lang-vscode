@@ -10,7 +10,8 @@ import * as vscode from 'vscode';
 
 const root = path.join(__dirname, '..', '..');
 const fixture = vscode.Uri.file(path.join(root, 'test-fixtures', 'nginx.conf'));
-const projectFile = path.join(root, 'test-fixtures', 'nginx-conf.json');
+const projectFile = path.join(root, 'test-fixtures', 'nginx-conf-lang.json');
+const tomlProjectFile = path.join(root, 'test-fixtures', 'nginx-conf-lang.toml');
 
 /** Retries `probe` until it returns a value, since the server answers after it has parsed. */
 async function eventually<T>(probe: () => Promise<T | undefined>, what: string): Promise<T> {
@@ -27,7 +28,7 @@ async function eventually<T>(probe: () => Promise<T | undefined>, what: string):
   }
 }
 
-/** What `nginx-conf fmt` makes of the fixture with these flags, ignoring every nginx-conf.json. */
+/** What `nginx-conf fmt` makes of the fixture with these flags, ignoring every settings file. */
 async function fmt(...flags: string[]): Promise<string> {
   return execFileSync(path.join(root, 'server', 'nginx-conf'), ['fmt', '--no-config', ...flags], {
     input: (await vscode.workspace.fs.readFile(fixture)).toString(),
@@ -137,7 +138,7 @@ suite('nginx-conf-lang', () => {
         'formatting with editor settings',
       );
 
-      // nginx-conf.json wins over the editor for format.* (A77).
+      // The settings file wins over the editor for format.* (A77).
       await writeFile(
         projectFile,
         '{\n  // tabs from the editor stay\n  "format": { "indentWidth": 3, },\n}\n',
@@ -145,9 +146,18 @@ suite('nginx-conf-lang', () => {
       await formatsAs(
         document,
         await fmt('--indent-style', 'tab', '--indent-width', '3', '--line-width', '80'),
-        'formatting with nginx-conf.json',
+        'formatting with nginx-conf-lang.json',
+      );
+
+      // In one directory the TOML file wins over the JSON one (A129), its keys in kebab-case.
+      await writeFile(tomlProjectFile, '[format]\nindent-width = 2\n');
+      await formatsAs(
+        document,
+        await fmt('--indent-style', 'tab', '--indent-width', '2', '--line-width', '80'),
+        'formatting with nginx-conf-lang.toml',
       );
     } finally {
+      await rm(tomlProjectFile, { force: true });
       await rm(projectFile, { force: true });
       for (const key of ['format.indentStyle', 'format.indentWidth', 'format.lineWidth']) {
         await settings().update(key, undefined, global);
@@ -156,7 +166,7 @@ suite('nginx-conf-lang', () => {
     await formatsAs(document, await fmt(), 'default formatting again');
   });
 
-  test('validates nginx-conf.json with the bundled schema', async () => {
+  test('validates nginx-conf-lang.json with the bundled schema', async () => {
     try {
       await writeFile(
         projectFile,

@@ -1,5 +1,5 @@
 // Puts the pinned server release (`serverVersion` in package.json) for one VS Code target into
-// server/: the binary, its licence and notice files, and the settings schema.
+// server/: the binary, its licence and notice files, and the settings schemas.
 //
 //   node scripts/fetch-server.mjs            the machine's own target, for F5 and local VSIX
 //   node scripts/fetch-server.mjs linux-x64  any target
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   NOTICE_FILES,
-  SCHEMA_ASSET,
+  SCHEMA_ASSETS,
   archiveName,
   archiveStem,
   assetUrl,
@@ -106,7 +106,9 @@ export async function fetchServer(target, version) {
       await copyFile(join(extracted, name), join(SERVER_DIR, name));
     }
     await chmod(join(SERVER_DIR, binary), 0o755);
-    await writeFile(join(SERVER_DIR, SCHEMA_ASSET), await cached(version, SCHEMA_ASSET));
+    for (const schema of SCHEMA_ASSETS) {
+      await writeFile(join(SERVER_DIR, schema), await cached(version, schema));
+    }
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }

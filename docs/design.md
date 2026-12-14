@@ -96,7 +96,7 @@ server repository's name.
 ```
 
 These match the formatter's defaults, and an end-to-end test checks that they do. They are static,
-so they stop matching once `format.*` is set, in the editor or in `nginx-conf.json`: typing and the
+so they stop matching once `format.*` is set, in the editor or in the project settings file: typing and the
 ruler stay at 4 spaces and 100 columns while Format Document uses the settings. Users who change
 `format.*` set `editor.tabSize`, `editor.insertSpaces` and `editor.rulers` under `[nginx]` too, and
 the setting descriptions say so (A89 in the server decision log). Following the effective settings
@@ -129,18 +129,23 @@ when clicked.
 
 The extension exposes the server settings from [language-server.md][server-lsp] under
 `nginx-conf-lang.*` and passes them through unchanged. Every project key that can also be set in
-`nginx-conf.json` is declared with a `null` default, so the server can tell "not set" from
-"set to the default" and let the project file win (A38). The extension also contributes
-`jsonValidation` for `nginx-conf.json` with the schema from the server repository: the
-`nginx-conf.schema.json` asset of the pinned release, bundled in the VSIX, so it works offline and
-always matches the bundled server. `nginx-conf.json` is JSONC, so the extension assigns it the
-`jsonc` language, where comments aren't errors. A unit test checks that every key of the bundled
+the project settings file (`nginx-conf-lang.toml` or `nginx-conf-lang.json`, A127) is declared
+with a `null` default, so the server can tell "not set" from "set to the default" and let the
+project file win (A38). The extension also contributes `jsonValidation` for
+`nginx-conf-lang.json` and `.nginx-conf-lang.json` with the schema from the server repository: the
+`nginx-conf-lang.schema.json` asset of the pinned release, bundled in the VSIX, so it works offline
+and always matches the bundled server. The JSON file is JSONC, so the extension assigns it the
+`jsonc` language, where comments aren't errors. For the TOML file it contributes
+`tomlValidation`, which the Even Better TOML extension reads (D104). That one sends the URL to its
+server as written, so it can't point into the VSIX: it names the
+`nginx-conf-lang.toml.schema.json` asset of the pinned release, and a unit test keeps the version
+in it equal to `serverVersion`. A `#:schema` comment in the file overrides it. A unit test checks that every key of the bundled
 schema is declared, with the schema's ranges and values, so bumping the pinned server shows which
 settings are new. Closed sets list `null` among their values (`"enum": ["space", "tab", null]`), or
 the declared default would fail its own enum.
 
 The formatter's options (`format.indentStyle`, `format.indentWidth` 1 to 8, `format.lineWidth` 40
-to 320) are declared like the rest. For them `nginx-conf.json` wins over the editor (A77), so the
+to 320) are declared like the rest. For them the project settings file wins over the editor (A77), so the
 extension's settings only apply where the project leaves a key unset. They reach the running
 server without a restart. Its own settings:
 
