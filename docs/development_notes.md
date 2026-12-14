@@ -20,6 +20,7 @@ signing, which this repository doesn't do.
 | `src/extension.ts`          | the language client that starts `nginx-conf lsp`                            |
 | `src/serverPath.ts`         | which binary to start (`server.path` or the bundled one), its environment   |
 | `src/status.ts`             | the status bar item's text, tooltip and click, from `nginx/status`          |
+| `src/competitors.ts`        | other installed extensions that register an nginx language                  |
 | `src/*.test.ts`             | unit tests (vitest)                                                         |
 | `src/test/extension.e2e.ts` | end-to-end tests, run inside VS Code                                        |
 | `syntaxes/`                 | the TextMate grammar and its Markdown injection                             |
@@ -118,7 +119,10 @@ The server version is `serverVersion` in `package.json`, without the `v`:
 
 The release is cut from `main`. There is no release branch.
 
-1. Bump the version. Use plain `x.y.z` with no `-rc.1` suffix: the Marketplace rejects SemVer
+1. Rename `## unreleased` in `CHANGELOG.md` to `## vX.Y.Z (date)`, and start a new, empty
+   `## unreleased` above it.
+
+2. Bump the version. Use plain `x.y.z` with no `-rc.1` suffix: the Marketplace rejects SemVer
    prerelease suffixes. See "Pre-releases" below for the alternative.
 
    ```sh
@@ -129,7 +133,7 @@ The release is cut from `main`. There is no release branch.
 
    `--no-git-tag-version` stops npm from committing and tagging with its own message.
 
-2. Push the commit and the tag:
+3. Push the commit and the tag:
 
    ```sh
    git push origin main
@@ -140,7 +144,7 @@ The release is cut from `main`. There is no release branch.
    lightweight one. The commit would go out without the tag, and no release would start. Check
    with `git ls-remote --tags origin`.
 
-3. The tag starts `.github/workflows/release.yml`. It checks that the tag is `v` plus `version`
+4. The tag starts `.github/workflows/release.yml`. It checks that the tag is `v` plus `version`
    from `package.json`, runs all the tests, packages every target, and creates a GitHub release,
    marked prerelease, with the VSIX files attached. Watch it with `gh run watch`.
 
@@ -169,8 +173,8 @@ token, so there's no personal access token to store, rotate or leak.
   from known providers. The "Installing" section, which says the extension isn't on the
   marketplaces, needs rewriting.
 - **Add an icon**: `"icon": "images/icon.png"` in `package.json`, a PNG of at least 128×128 (not
-  SVG). Add a `CHANGELOG.md` too. The Marketplace shows it as a tab, and `.vscodeignore` already
-  lets it into the VSIX.
+  SVG). `.vscodeignore` lets only listed files into the VSIX, so add `!images/icon.png` there too.
+  `CHANGELOG.md` is already listed; the Marketplace shows it as a tab.
 - **The license** is `LICENSE` (MIT). vsce stops with an interactive prompt if it's missing, which
   hangs CI.
 

@@ -9,6 +9,7 @@ import {
   type ServerOptions,
 } from 'vscode-languageclient/node';
 
+import { competitors, notice } from './competitors';
 import { resolveServer, serverEnv, type ServerBinary } from './serverPath';
 import { render, STATUS_METHOD, type StatusParams } from './status';
 
@@ -49,6 +50,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
       }
     }),
   );
+  context.subscriptions.push(vscode.extensions.onDidChange(() => void noticeCompetitors(context)));
+  void noticeCompetitors(context);
   await start(context);
   return { statusOf: (uri) => statusBar?.statusOf(uri) };
 }
@@ -127,6 +130,34 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     RELOAD_CONTEXT,
     !!experimental?.[RELOAD_METHOD],
   );
+}
+
+/** The `globalState` key of the competing extensions already noticed. */
+const NOTICED_KEY = 'competitorsNoticed';
+
+/**
+ * Tells the user, once per extension, about other extensions that register an nginx language of
+ * their own (D108). A disabled extension isn't listed, so disabling one settles it.
+ */
+async function noticeCompetitors(context: vscode.ExtensionContext): Promise<void> {
+  const noticed = new Set(context.globalState.get<string[]>(NOTICED_KEY, []));
+  const fresh = competitors(vscode.extensions.all, context.extension.id).filter(
+    (c) => !noticed.has(c.id),
+  );
+  const text = notice(fresh);
+  if (!text) {
+    return;
+  }
+  for (const competitor of fresh) {
+    noticed.add(competitor.id);
+  }
+  await context.globalState.update(NOTICED_KEY, [...noticed]);
+  output?.warn(text);
+  const show = 'Show Extensions';
+  if ((await vscode.window.showWarningMessage(text, show)) === show) {
+    // Lists every installed nginx extension, this one too.
+    await vscode.commands.executeCommand('workbench.extensions.search', '@installed nginx');
+  }
 }
 
 async function reloadWorkspace(): Promise<void> {

@@ -24,5 +24,8 @@ What an edit breaks without a test or build failing:
   comes from `vscode-languageclient`'s own `engines`.
 - **Nothing publishes to the Marketplace or Open VSX** (server decision log, A84). The release
   workflow only creates a GitHub release. Ask before adding a publish step.
+- **`CHANGELOG.md` is kept by hand**, as curated notes, not a copy of `git log`. A commit that
+  changes something a user would notice adds a line under `## unreleased` itself; internal changes
+  get none. The release steps in `docs/development_notes.md` rename that section.
 - Lint workflows with `actionlint`. This repository uses SHA-1 object ids, so the plain
   `actions/checkout` works here, unlike in the server repository.

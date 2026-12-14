@@ -53,8 +53,12 @@ log). The server's `nginx-conf check` copies `filenames` and `filenamePatterns` 
 reaches, so a change here goes there too.
 
 The `NGINX` (uppercase) id used by older grammar extensions is a different language to VS Code. If
-one of them is installed, both may try to own the same files. The extension README tells users to
-uninstall the others. Detecting them and showing a one-time notice is cheap and worth doing.
+one of them is installed, both may try to own the same files. Another extension that registers
+`nginx` itself brings a second grammar, and often a second formatter. So on activation, and
+whenever extensions change, the extension looks for other installed extensions that register a
+language whose id is `nginx` in any case, and names them in a warning, once per extension: the ids
+already named are kept in `globalState` (D108). A disabled extension isn't listed, so disabling
+it is enough. The README tells users to uninstall the others too.
 
 ### Grammar
 

@@ -26,8 +26,9 @@ Or use "Extensions: Install from VSIX..." in the command palette. Over Remote-SS
 container the extension runs on the remote side, so install the VSIX for the remote machine's
 platform from a remote window.
 
-Uninstall other nginx extensions first. Ones that register an `NGINX` language (uppercase)
-compete with this one for the same files.
+Uninstall other nginx extensions first. Ones that register an `NGINX` language (uppercase), or a
+second `nginx` one, compete with this one for the same files. The extension names any it finds,
+once each.
 
 ### Files it claims
 
