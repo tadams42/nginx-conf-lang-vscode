@@ -15,6 +15,9 @@ What an edit breaks without a test or build failing:
   failure there means new server settings to declare, each with `"default": null` (A38).
 - **The target table** in `scripts/targets.mjs` copies the one in the server's
   `docs/design/vscode-integration.md`. Change both together.
+- **The language's `filenames` and `filenamePatterns`** in `package.json` are copied by
+  `editor_claims` in the server's `crates/nginx-conf-lang/src/workspace.rs`, which
+  `nginx-conf check` uses to name the files no root reaches. Change both together.
 - **`@types/vscode` must not be newer than `engines.vscode`**, or `vsce package` refuses. The floor
   comes from `vscode-languageclient`'s own `engines`.
 - **Nothing publishes to the Marketplace or Open VSX** (server decision log, A84). The release

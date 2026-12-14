@@ -44,6 +44,14 @@ grammars, and as a list of what users already expect.
 Plain `*.conf` is not claimed: too many other formats use it. Users add their own
 `files.associations`, and the README shows how.
 
+The patterns still claim files of other tools: Apache keeps its sites in `sites-available/` and
+`conf.d/`, and supervisor and fontconfig use `conf.d/` too. VS Code's patterns can't exclude them,
+so the server tells them apart by their contents and leaves them alone: no diagnostics, formatting
+or semantic tokens, and `nginx/status` reports `source: "foreign"` (A125 in the server's decision
+log). The server's `nginx-conf check` copies `filenames` and `filenamePatterns` (`editor_claims` in
+`crates/nginx-conf-lang/src/workspace.rs` of the server repository) to name the files no root
+reaches, so a change here goes there too.
+
 The `NGINX` (uppercase) id used by older grammar extensions is a different language to VS Code. If
 one of them is installed, both may try to own the same files. The extension README tells users to
 uninstall the others. Detecting them and showing a one-time notice is cheap and worth doing.
@@ -113,7 +121,9 @@ greys out commands it doesn't support instead of failing.
 
 Fed by the `nginx/status` notification: the root and context of the active file
 (`nginx: nginx.conf › server`), a warning icon for orphans and roots with unresolved includes, and a
-spinner while the workspace is loading.
+spinner while the workspace is loading. For a file whose `source` is `foreign` (A125) it says "not
+nginx configuration" and runs "Change Language Mode" (`workbench.action.editor.changeLanguageMode`)
+when clicked.
 
 ### Settings
 
