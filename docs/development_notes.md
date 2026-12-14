@@ -145,15 +145,15 @@ The release is cut from `main`. There is no release branch.
    with `git ls-remote --tags origin`.
 
 4. The tag starts `.github/workflows/release.yml`. It checks that the tag is `v` plus `version`
-   from `package.json`, runs all the tests, packages every target, and creates a GitHub release,
-   marked prerelease, with the VSIX files attached. Watch it with `gh run watch`.
+   from `package.json`, runs all the tests, packages every target, and creates a GitHub release
+   with the VSIX files attached. Watch it with `gh run watch`.
 
-It publishes nothing to the VS Code Marketplace or Open VSX (A84). The next section is the
-checklist for when that changes.
+It publishes nothing to the VS Code Marketplace or Open VSX yet. v0.2.0 was published by hand; the
+next section is the checklist for publishing from the workflow.
 
 ## Publishing to the Marketplace and Open VSX
 
-Neither registry has this extension yet. The `tadams42` publisher already exists on both, from
+v0.2.0 is published to both by hand (below). The `tadams42` publisher already exists on both, from
 `tablefmt-vscode`, which publishes to the Marketplace from CI. Read its
 `.github/workflows/release.yml` for a working example. Both registries support **trusted
 publishing**: the workflow gets a short-lived OIDC token from GitHub and swaps it for a publish
@@ -168,10 +168,10 @@ token, so there's no personal access token to store, rotate or leak.
   again, even after unpublishing it. A failed or broken release means a new version number.
 - **Don't unpublish.** On the Marketplace, unpublishing removes the extension with every version
   and its install count. Deprecate it, or publish a fixed version instead.
-- **The README is the Marketplace page.** vsce resolves its relative links against `repository`
-  in `package.json` (branch `HEAD`), rejects `http:` images, and rejects SVG images except badges
-  from known providers. The "Installing" section, which says the extension isn't on the
-  marketplaces, needs rewriting.
+- **The README is the Marketplace page**, as packaged in the VSIX: a README fix reaches the page
+  only with the next version. vsce resolves its relative links against `repository` in
+  `package.json` (branch `HEAD`), rejects `http:` images, and rejects SVG images except badges
+  from known providers.
 - **The icon** is `images/icon.png` (256×256; the Marketplace wants a PNG of at least 128×128,
   not an SVG), rendered from `images/icon.svg` with
   `inkscape images/icon.svg -w 256 -h 256 -o images/icon.png`. `.vscodeignore` lets only listed
@@ -200,24 +200,28 @@ Cursor, Windsurf and Gitpod install from it. It needs:
 1. **An Eclipse account** with the Publisher Agreement signed, linked to the GitHub login on
    open-vsx.org. Done once, for tablefmt. The Eclipse profile's "GitHub Username" field has to say
    `tadams42`, or the link fails.
-2. **The `tadams42` namespace, claimed.** It exists, but the claim is still pending as of
-   2026-12-12: <https://github.com/EclipseFdn/open-vsx.org/issues/17150>. Until it's approved,
-   trusted publishing fails with "No trusted publisher matches the presented token". tablefmt's
-   Open VSX step is `continue-on-error` for that reason.
+2. **The `tadams42` namespace, claimed.** Done: the claim was approved on 2026-12-13
+   (<https://github.com/EclipseFdn/open-vsx.org/issues/17150>), and the namespace is verified.
 3. **A trusted publisher for this extension** at
    <https://open-vsx.org/user-settings/trusted-publishers>: repository
    `tadams42/nginx-conf-lang-vscode`, workflow `release.yml`. On Open VSX these are per extension,
    unlike the Marketplace's per-repository policy.
 
-Not tried yet: whether either registry accepts an extension's very first version through trusted
-publishing. tablefmt switched to it after its first versions were published with a PAT. If the
-first publish is refused, publish that one version by hand with a short-lived token and delete the
-token afterwards:
+### The first version, by hand
+
+A trusted publisher on Open VSX can only be registered for an extension that already exists, so
+the first version is published by hand with short-lived tokens, the way tablefmt's first versions
+were. Publish the files the release workflow attached to the GitHub release, not a local package,
+all targets in one call:
 
 ```sh
-npx vsce publish --packagePath ./*.vsix -p <azure devops PAT>
-npx ovsx publish --packagePath ./*.vsix -p <open vsx token>
+mkdir -p /tmp/vsix-0.2.0
+gh release download v0.2.0 -R tadams42/nginx-conf-lang-vscode -D /tmp/vsix-0.2.0
+VSCE_PAT='<azure devops PAT>' npx vsce publish --packagePath /tmp/vsix-0.2.0/*.vsix
+OVSX_PAT='<open vsx token>' npx ovsx publish --packagePath /tmp/vsix-0.2.0/*.vsix
 ```
+
+Revoke both tokens afterwards, then register the two trusted publishers above.
 
 ### Changing the release workflow
 
@@ -240,12 +244,9 @@ npx ovsx publish --packagePath ./*.vsix -p <open vsx token>
    publish one target at a time. A version with only some platforms leaves users on the others
    with nothing to update to.
 
-4. Drop `--prerelease` from `gh release create`, or keep it only for marketplace pre-releases (see
-   "Pre-releases" below).
-5. Run `actionlint`.
-6. Update the docs in the same commit: the A84 row in the server's decision log, "Packaging and
-   publishing" in `docs/design.md`, the "Installing" section of `README.md`, and the publishing line
-   in `CLAUDE.md`.
+4. Run `actionlint`.
+5. Update the docs in the same commit: "Packaging and publishing" in `docs/design.md`, this
+   section, and the publishing line in `CLAUDE.md`.
 
 The GitHub release step stays first, so a publish that fails still leaves the VSIX files on GitHub.
 Re-running only the failed step with `gh run rerun <id> --failed` reruns the whole job, including

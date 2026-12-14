@@ -22,8 +22,9 @@ What an edit breaks without a test or build failing:
   `nginx-conf check` uses to name the files no root reaches. Change both together.
 - **`@types/vscode` must not be newer than `engines.vscode`**, or `vsce package` refuses. The floor
   comes from `vscode-languageclient`'s own `engines`.
-- **Nothing publishes to the Marketplace or Open VSX** (server decision log, A84). The release
-  workflow only creates a GitHub release. Ask before adding a publish step.
+- **The release workflow doesn't publish to the Marketplace or Open VSX yet** (server decision
+  log, A84). v0.2.0 went to both by hand; publishing from the workflow is the next step, in
+  `docs/development_notes.md`.
 - **`CHANGELOG.md` is kept by hand**, as curated notes, not a copy of `git log`. A commit that
   changes something a user would notice adds a line under `## unreleased` itself; internal changes
   get none. The release steps in `docs/development_notes.md` rename that section.

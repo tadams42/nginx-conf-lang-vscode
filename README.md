@@ -14,17 +14,18 @@ Design: [docs/design.md](docs/design.md).
 
 ## Installing
 
-The extension is not on the VS Code Marketplace or Open VSX yet. Each
-[GitHub release](https://github.com/tadams42/nginx-conf-lang-vscode/releases) carries one VSIX per
-platform. Download the one for yours (`linux-x64`, `darwin-arm64`, `win32-x64`, ...) and run:
+Install "nginx-conf-lang" from the Extensions view, or from the
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tadams42.nginx-conf-lang).
+VSCodium, Cursor and other editors that use
+[Open VSX](https://open-vsx.org/extension/tadams42/nginx-conf-lang) get the same extension from
+there. Each platform gets a build with its own server binary.
 
-```sh
-code --install-extension nginx-conf-lang-0.0.1-linux-x64.vsix
-```
+Over Remote-SSH, WSL or in a dev container the extension runs on the remote side, next to the
+files, so install it in the remote window.
 
-Or use "Extensions: Install from VSIX..." in the command palette. Over Remote-SSH, WSL or in a dev
-container the extension runs on the remote side, so install the VSIX for the remote machine's
-platform from a remote window.
+Every [GitHub release](https://github.com/tadams42/nginx-conf-lang-vscode/releases) also carries one
+VSIX per platform (`linux-x64`, `darwin-arm64`, `win32-x64`, ...), for installing by hand with
+"Extensions: Install from VSIX..." or `code --install-extension <file>.vsix`.
 
 Uninstall other nginx extensions first. Ones that register an `NGINX` language (uppercase), or a
 second `nginx` one, compete with this one for the same files. The extension names any it finds,
@@ -33,8 +34,9 @@ once each.
 ### Files it claims
 
 `nginx.conf`, `mime.types`, the `*_params` files, `*.conf` under an `nginx` directory or
-`conf.d`, files in `sites-available` and `sites-enabled`, `*.nginx` and `*.nginxconf`. Plain
-`*.conf` is used by too many other formats to be claimed. Add your own in `settings.json`:
+`conf.d`, files in `sites-available` and `sites-enabled`, `*.nginx`, `*.nginxconf`, and
+`*.template` under an `nginx` directory. Plain `*.conf` is used by too many other formats to be
+claimed. Add your own in `settings.json`:
 
 ```jsonc
 "files.associations": {

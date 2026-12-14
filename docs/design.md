@@ -182,12 +182,12 @@ files and the settings schema into `server/`. Then `vsce package --target <targe
 per target. An optional target missing from the server release (`win32-arm64`, A82) is skipped.
 A VSIX without a binary for other platforms requires `server.path`.
 
-For now the VSIX files are not published to the VS Code Marketplace or Open VSX (A84 in the server
-decision log). CI packages every target on each push and keeps them as a run artifact, and a `v*`
-tag creates a GitHub release (marked prerelease) with them attached. Installing from a VSIX gives
-the same extension the marketplaces would. Publishing to both (Open VSX serves VSCodium, Cursor,
-Gitpod) is one more step in the release workflow, added when the extension is ready for other
-users.
+The VSIX files are published to the VS Code Marketplace and to Open VSX, which serves VSCodium,
+Cursor and Gitpod (A84 in the server decision log). CI packages every target on each push and keeps
+them as a run artifact, and a `v*` tag creates a GitHub release with them attached. The first
+version, 0.2.0, went to both registries by hand, from that release's files, because a trusted
+publisher can only be registered for an extension that already exists. Later versions are published
+by the release workflow.
 
 Testing needs no release at all: unit tests (vitest) cover the target table, the server path, the
 grammar (tokenized with `vscode-textmate`) and the manifest; end-to-end tests (`@vscode/test-cli`)

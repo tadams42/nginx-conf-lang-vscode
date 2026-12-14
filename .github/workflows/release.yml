@@ -1,8 +1,8 @@
 name: Release
 
-# On a v* tag: packages one VSIX per target and attaches them to a GitHub release. Nothing is
-# published to the VS Code Marketplace or Open VSX yet (docs/design.md, "Packaging and
-# publishing").
+# On a v* tag: packages one VSIX per target and attaches them to a GitHub release. v0.2.0 is
+# published to the VS Code Marketplace and Open VSX by hand, from that release's files; publishing
+# from here comes next (docs/development_notes.md, "Publishing to the Marketplace and Open VSX").
 
 on:
   push:
@@ -53,6 +53,5 @@ jobs:
         run: |
           server="$(node -p 'require("./package.json").serverVersion')"
           gh release create "$GITHUB_REF_NAME" ./*.vsix \
-            --prerelease \
             --title "$GITHUB_REF_NAME" \
             --notes "Bundles nginx-conf ${server}. Install with \`code --install-extension <file>.vsix\`, picking the file for your platform."
