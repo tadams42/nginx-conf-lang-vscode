@@ -1,5 +1,7 @@
 ## unreleased
 
+## v0.2.0 (2026-12-14)
+
 The first public release, bundling the `nginx-conf` 0.2.0 language server and formatter. It is
 still work in progress: the request simulator, the resolved configuration view and the include
 graph view are not built yet.
