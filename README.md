@@ -1,5 +1,8 @@
 # nginx-conf-lang-vscode
 
+[![VS Code Marketplace](https://vsmarketplacebadges.dev/version/tadams42.nginx-conf-lang.svg?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=tadams42.nginx-conf-lang)
+[![Open VSX](https://img.shields.io/open-vsx/v/tadams42/nginx-conf-lang?label=Open%20VSX)](https://open-vsx.org/extension/tadams42/nginx-conf-lang)
+
 VS Code extension for nginx configuration files, built on the `nginx-conf` language server and
 formatter from [nginx-conf-lang](https://github.com/tadams42/nginx-conf-lang). The server binary is
 bundled, so there is nothing else to install.

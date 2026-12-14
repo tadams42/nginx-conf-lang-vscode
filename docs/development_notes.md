@@ -237,12 +237,29 @@ token; without it both steps fail. `ovsx` is a dev dependency so CI uses a pinne
 (`--trusted-publishing` needs 1.3.0 or newer, `--oidc` needs vsce 4.1.0 or newer).
 
 The GitHub release step comes first, so a publish that fails still leaves the VSIX files on GitHub.
-When one registry has a version and the other doesn't:
+When one registry has a version and the other doesn't, fix the cause and rerun the failed run:
 
-- `gh run rerun <id> --failed` reruns the whole job. The release step finds the existing release
-  and leaves it alone, and `--skip-duplicate` passes the registry that already has the version.
-- Or run the workflow by hand: `gh workflow run release.yml`. It packages the version in
-  `package.json` on `main` and publishes it wherever it's missing, without a GitHub release.
+```sh
+gh run list -w Release -L 3            # the run id
+gh run rerun <id> --failed
+gh run watch <id>
+```
+
+`--failed` still reruns the whole job, because the workflow has one: tests, packaging and every
+step. The release step finds the existing release and leaves it alone, and `--skip-duplicate`
+passes the registry that already has the version ("Version 0.2.1 is already published. Skipping
+publish."). This is how v0.2.1 reached Open VSX: its first run failed there with "No trusted
+publisher matches the presented token", because the trusted publisher named the wrong repository.
+
+The rerun packages the tagged commit again, so the registry that was missing the version gets
+files built from the same commit and server release, not the exact bytes on the GitHub release.
+
+Or run the workflow by hand: `gh workflow run release.yml`. It packages the version in
+`package.json` on `main` and publishes it wherever it's missing, without a GitHub release. Not
+tried yet.
+
+After a publish, Open VSX answers 404 for the new version for a minute or two while it scans the
+files. That isn't a failure.
 
 ### Pre-releases
 
