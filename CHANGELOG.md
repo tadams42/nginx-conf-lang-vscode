@@ -1,5 +1,10 @@
 ## unreleased
 
+## v0.2.1 (2026-12-14)
+
+- build: published to the VS Code Marketplace and Open VSX by the release workflow, for every
+  platform; no changes to the extension itself
+
 ## v0.2.0 (2026-12-14)
 
 The first public release, bundling the `nginx-conf` 0.2.0 language server and formatter. It is

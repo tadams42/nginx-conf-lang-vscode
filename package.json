@@ -2,7 +2,7 @@
   "name": "nginx-conf-lang",
   "displayName": "nginx-conf-lang",
   "description": "Language server and formatter for nginx configuration files",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "tadams42",
   "icon": "images/icon.png",
   "license": "MIT",
