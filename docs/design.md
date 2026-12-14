@@ -113,17 +113,29 @@ per document would need the server to report them; that waits for dogfooding to 
 | Show roots and include graph | `nginx/roots`           | tree view in the explorer side bar                                                                                                                            |
 | Reload workspace             | `nginx/reloadWorkspace` | -                                                                                                                                                             |
 
-X1 built only "Restart server"; the rest wait for their custom requests in the server. The
-extension checks `experimental` capabilities before enabling a command, so an older server
-greys out commands it doesn't support instead of failing.
+Built so far: "Restart server" and "Reload workspace". The rest wait for their custom requests in
+the server. The extension checks `experimental` capabilities before enabling a command, so an
+older server greys out commands it doesn't support instead of failing.
 
 ### Status bar
 
-Fed by the `nginx/status` notification: the root and context of the active file
-(`nginx: nginx.conf › server`), a warning icon for orphans and roots with unresolved includes, and a
-spinner while the workspace is loading. For a file whose `source` is `foreign` (A125) it says "not
-nginx configuration" and runs "Change Language Mode" (`workbench.action.editor.changeLanguageMode`)
-when clicked.
+Fed by the `nginx/status` notification (D63), which the server sends for each open document. The
+extension keeps the last one per document and shows the active nginx document's: the first root
+and the context of the file's top level, `nginx: nginx.conf › server`. More roots add `+N`, a
+file of table entries shows `map entries`, and an orphan shows `no root`, with a warning icon when
+its context is inferred or unknown, not declared by a pragma or a template suffix (D105). The
+tooltip lists the roots, where the context came from, and the settings file. A settings file
+whose health isn't `ok` puts its icon in front and colours the item, with the server's message in
+the tooltip.
+
+For a file whose `source` is `foreign` (A125) the item says "not nginx configuration" and leaves
+out the settings file's health, since the server ignores the file anyway (D107). Clicking it runs
+"Change Language Mode" (`workbench.action.editor.changeLanguageMode`). Otherwise a click opens a
+settings file that has problems, or else the first root (D106).
+
+The design once also promised a warning for roots with unresolved includes and a spinner while
+the workspace loads. `nginx/status` carries neither, so both wait for the server to report them.
+A server without `nginx/status` sends nothing, and the item stays hidden.
 
 ### Settings
 

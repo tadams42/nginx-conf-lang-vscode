@@ -55,6 +55,21 @@ same keys can be set per project in an `nginx-conf-lang.toml` (keys in kebab-cas
 
 The command "nginx-conf: Restart server" restarts the server, for example after rebuilding the
 binary `server.path` points at. Changing `server.path` or `server.extraEnv` restarts it too.
+"nginx-conf: Reload workspace" reads every file and scans every folder again, for changes made
+outside the editor that it missed.
+
+## Status bar
+
+For the active nginx file, the status bar shows the root config that includes it and the context
+its top level is in: `nginx: nginx.conf › server`. A file no root includes shows `no root`, with a
+warning icon when its context is only a guess. Clicking the item opens the root.
+
+The patterns above also catch other tools' files, such as Apache's sites in `sites-available/`.
+The server tells them by their contents and leaves them alone, and the status bar says "not nginx
+configuration". Click it to pick another language for the file.
+
+A project settings file with an error or ignored keys shows its icon in the item. Click it to open
+the file.
 
 ## Development
 

@@ -12,6 +12,13 @@ const root = path.join(__dirname, '..', '..');
 const fixture = vscode.Uri.file(path.join(root, 'test-fixtures', 'nginx.conf'));
 const projectFile = path.join(root, 'test-fixtures', 'nginx-conf-lang.json');
 const tomlProjectFile = path.join(root, 'test-fixtures', 'nginx-conf-lang.toml');
+// An Apache file that the conf.d pattern claims as nginx, though it isn't (A125).
+const foreign = vscode.Uri.file(path.join(root, 'test-fixtures', 'conf.d', 'apache.conf'));
+
+/** What `activate` returns (`Api` in src/extension.ts). */
+interface Api {
+  statusOf(uri: vscode.Uri): { roots: string[]; context: { source: string } } | undefined;
+}
 
 /** Retries `probe` until it returns a value, since the server answers after it has parsed. */
 async function eventually<T>(probe: () => Promise<T | undefined>, what: string): Promise<T> {
@@ -78,13 +85,14 @@ const settings = () => vscode.workspace.getConfiguration('nginx-conf-lang');
 
 suite('nginx-conf-lang', () => {
   let document: vscode.TextDocument;
+  let api: Api;
 
   suiteSetup(async () => {
     document = await vscode.workspace.openTextDocument(fixture);
     await vscode.window.showTextDocument(document);
-    const extension = vscode.extensions.getExtension('tadams42.nginx-conf-lang');
+    const extension = vscode.extensions.getExtension<Api>('tadams42.nginx-conf-lang');
     assert.ok(extension, 'extension not installed');
-    await extension.activate();
+    api = await extension.activate();
   });
 
   test('claims nginx.conf as nginx', () => {
@@ -189,6 +197,22 @@ suite('nginx-conf-lang', () => {
     } finally {
       await rm(projectFile, { force: true });
     }
+    await vscode.window.showTextDocument(document);
+  });
+
+  test('reports the status of a root', async () => {
+    const status = await eventually(async () => api.statusOf(fixture), 'nginx/status');
+    assert.strictEqual(status.context.source, 'root');
+  });
+
+  test('tells a file that is not nginx', async () => {
+    const file = await vscode.workspace.openTextDocument(foreign);
+    assert.strictEqual(file.languageId, 'nginx');
+    await vscode.window.showTextDocument(file);
+    const status = await eventually(async () => api.statusOf(foreign), 'nginx/status');
+    assert.strictEqual(status.context.source, 'foreign');
+    assert.deepStrictEqual(status.roots, []);
+    await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
     await vscode.window.showTextDocument(document);
   });
 

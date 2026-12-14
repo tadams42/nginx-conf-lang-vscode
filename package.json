@@ -120,6 +120,12 @@
         "command": "nginx-conf-lang.restartServer",
         "title": "Restart server",
         "category": "nginx-conf"
+      },
+      {
+        "command": "nginx-conf-lang.reloadWorkspace",
+        "title": "Reload workspace",
+        "category": "nginx-conf",
+        "enablement": "nginx-conf-lang.supportsReloadWorkspace"
       }
     ],
     "configuration": {
