@@ -145,17 +145,21 @@ The release is cut from `main`. There is no release branch.
    with `git ls-remote --tags origin`.
 
 4. The tag starts `.github/workflows/release.yml`. It checks that the tag is `v` plus `version`
-   from `package.json`, runs all the tests, packages every target, and creates a GitHub release
-   with the VSIX files attached. Watch it with `gh run watch`.
+   from `package.json`, runs all the tests, packages every target, creates a GitHub release with
+   the VSIX files attached, and publishes them to the VS Code Marketplace and Open VSX. Watch it
+   with `gh run watch`.
 
-It publishes nothing to the VS Code Marketplace or Open VSX yet. v0.2.0 was published by hand; the
-next section is the checklist for publishing from the workflow.
+5. Check that the version reached both registries, for every platform:
+
+   ```sh
+   node_modules/.bin/vsce show tadams42.nginx-conf-lang --json | jq -c '.versions[:8][] | [.version, .targetPlatform]'
+   curl -s https://open-vsx.org/api/tadams42/nginx-conf-lang | jq -c '.version, (.downloads | keys)'
+   ```
 
 ## Publishing to the Marketplace and Open VSX
 
-v0.2.0 is published to both by hand (below). The `tadams42` publisher already exists on both, from
-`tablefmt-vscode`, which publishes to the Marketplace from CI. Read its
-`.github/workflows/release.yml` for a working example. Both registries support **trusted
+The release workflow publishes to both; only v0.2.0 was published by hand (below). The `tadams42`
+publisher already exists on both, from `tablefmt-vscode`, which publishes the same way. Both registries support **trusted
 publishing**: the workflow gets a short-lived OIDC token from GitHub and swaps it for a publish
 token, so there's no personal access token to store, rotate or leak.
 
@@ -223,35 +227,22 @@ OVSX_PAT='<open vsx token>' npx ovsx publish --packagePath /tmp/vsix-0.2.0/*.vsi
 
 Revoke both tokens afterwards, then register the two trusted publishers above.
 
-### Changing the release workflow
+### How the workflow publishes
 
-1. Add `ovsx` as a dev dependency: `npm install --save-dev ovsx`. That pins the version CI uses,
-   instead of whatever `npx` downloads. `--trusted-publishing` needs ovsx 1.3.0 or newer, and
-   `--oidc` needs vsce 4.1.0 or newer. Both are already met.
-2. In `release.yml`, give the job `id-token: write` next to `contents: write`. Without it, GitHub
-   issues no OIDC token.
-3. After "Create the GitHub release", add:
+After "Create the GitHub release", `release.yml` runs `vsce publish --oidc` and
+`ovsx publish --trusted-publishing`, each with every target's VSIX in one call, so all platforms of
+a version go out together. A version with only some platforms leaves users on the others with
+nothing to update to. The job's `id-token: write` permission is what lets GitHub issue the OIDC
+token; without it both steps fail. `ovsx` is a dev dependency so CI uses a pinned version
+(`--trusted-publishing` needs 1.3.0 or newer, `--oidc` needs vsce 4.1.0 or newer).
 
-   ```yaml
-   - name: Publish to the VS Code Marketplace
-     run: npx vsce publish --oidc --packagePath ./*.vsix
+The GitHub release step comes first, so a publish that fails still leaves the VSIX files on GitHub.
+When one registry has a version and the other doesn't:
 
-   - name: Publish to Open VSX
-     run: npx ovsx publish --trusted-publishing --packagePath ./*.vsix
-   ```
-
-   Both take every target's VSIX in one call, so all platforms of a version go out together. Don't
-   publish one target at a time. A version with only some platforms leaves users on the others
-   with nothing to update to.
-
-4. Run `actionlint`.
-5. Update the docs in the same commit: "Packaging and publishing" in `docs/design.md`, this
-   section, and the publishing line in `CLAUDE.md`.
-
-The GitHub release step stays first, so a publish that fails still leaves the VSIX files on GitHub.
-Re-running only the failed step with `gh run rerun <id> --failed` reruns the whole job, including
-the publish that already succeeded. Add `--skip-duplicate` to both publish commands so that a rerun
-passes the registry that already has the version.
+- `gh run rerun <id> --failed` reruns the whole job. The release step finds the existing release
+  and leaves it alone, and `--skip-duplicate` passes the registry that already has the version.
+- Or run the workflow by hand: `gh workflow run release.yml`. It packages the version in
+  `package.json` on `main` and publishes it wherever it's missing, without a GitHub release.
 
 ### Pre-releases
 

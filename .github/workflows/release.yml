@@ -1,19 +1,23 @@
 name: Release
 
-# On a v* tag: packages one VSIX per target and attaches them to a GitHub release. v0.2.0 is
-# published to the VS Code Marketplace and Open VSX by hand, from that release's files; publishing
-# from here comes next (docs/development_notes.md, "Publishing to the Marketplace and Open VSX").
+# On a v* tag: packages one VSIX per target, attaches them to a GitHub release, and publishes them
+# to the VS Code Marketplace and Open VSX through trusted publishing (docs/development_notes.md,
+# "Publishing to the Marketplace and Open VSX").
 
 on:
   push:
     tags:
       - 'v*'
+  # Publishes the version in package.json to any registry that doesn't have it yet, such as after
+  # a release that reached only one of them. Creates no GitHub release.
+  workflow_dispatch:
 
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # the OIDC token both registries exchange for a publish token
     steps:
       - uses: actions/checkout@v7
 
@@ -23,6 +27,7 @@ jobs:
           cache: npm
 
       - name: Check the tag against package.json
+        if: github.ref_type == 'tag'
         run: |
           version="$(node -p 'require("./package.json").version')"
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
@@ -47,11 +52,26 @@ jobs:
       - name: Package every target
         run: npm run package -- --all
 
+      # First, so a failed publish still leaves the VSIX files on GitHub. A rerun of the job finds
+      # the release made by the first attempt and leaves it alone.
       - name: Create the GitHub release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "release $GITHUB_REF_NAME exists, left as it is"
+            exit 0
+          fi
           server="$(node -p 'require("./package.json").serverVersion')"
           gh release create "$GITHUB_REF_NAME" ./*.vsix \
             --title "$GITHUB_REF_NAME" \
-            --notes "Bundles nginx-conf ${server}. Install with \`code --install-extension <file>.vsix\`, picking the file for your platform."
+            --notes "Bundles nginx-conf ${server}. Install from the VS Code Marketplace or Open VSX, or with \`code --install-extension <file>.vsix\`, picking the file for your platform."
+
+      # Every target in one call, so all platforms of a version go out together.
+      # --skip-duplicate lets a rerun pass a registry that already has the version.
+      - name: Publish to the VS Code Marketplace
+        run: npx vsce publish --oidc --skip-duplicate --packagePath ./*.vsix
+
+      - name: Publish to Open VSX
+        run: npx ovsx publish --trusted-publishing --skip-duplicate --packagePath ./*.vsix
