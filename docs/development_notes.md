@@ -172,9 +172,11 @@ token, so there's no personal access token to store, rotate or leak.
   in `package.json` (branch `HEAD`), rejects `http:` images, and rejects SVG images except badges
   from known providers. The "Installing" section, which says the extension isn't on the
   marketplaces, needs rewriting.
-- **Add an icon**: `"icon": "images/icon.png"` in `package.json`, a PNG of at least 128×128 (not
-  SVG). `.vscodeignore` lets only listed files into the VSIX, so add `!images/icon.png` there too.
-  `CHANGELOG.md` is already listed; the Marketplace shows it as a tab.
+- **The icon** is `images/icon.png` (256×256; the Marketplace wants a PNG of at least 128×128,
+  not an SVG), rendered from `images/icon.svg` with
+  `inkscape images/icon.svg -w 256 -h 256 -o images/icon.png`. `.vscodeignore` lets only listed
+  files into the VSIX, so a renamed icon needs its line there changed too. `CHANGELOG.md` is listed
+  as well; the Marketplace shows it as a tab.
 - **The license** is `LICENSE` (MIT). vsce stops with an interactive prompt if it's missing, which
   hangs CI.
 

@@ -4,6 +4,7 @@
   "description": "Language server and formatter for nginx configuration files",
   "version": "0.0.2",
   "publisher": "tadams42",
+  "icon": "images/icon.png",
   "license": "MIT",
   "repository": {
     "type": "git",
