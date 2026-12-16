@@ -145,19 +145,15 @@ A server without `nginx/status` sends nothing, and the item stays hidden.
 
 The extension exposes the server settings from [language-server.md][server-lsp] under
 `nginx-conf-lang.*` and passes them through unchanged. Every project key that can also be set in
-the project settings file (`nginx-conf-lang.toml` or `nginx-conf-lang.json`, A127) is declared
-with a `null` default, so the server can tell "not set" from "set to the default" and let the
-project file win (A38). The extension also contributes `jsonValidation` for
-`nginx-conf-lang.json` and `.nginx-conf-lang.json` with the schema from the server repository: the
-`nginx-conf-lang.schema.json` asset of the pinned release, bundled in the VSIX, so it works offline
-and always matches the bundled server. The JSON file is JSONC, so the extension assigns it the
-`jsonc` language, where comments aren't errors. For the TOML file it contributes
-`tomlValidation`, which the Even Better TOML extension reads (D104). That one sends the URL to its
-server as written, so it can't point into the VSIX: it names the
-`nginx-conf-lang.toml.schema.json` asset of the pinned release, and a unit test keeps the version
-in it equal to `serverVersion`. A `#:schema` comment in the file overrides it. A unit test checks that every key of the bundled
-schema is declared, with the schema's ranges and values, so bumping the pinned server shows which
-settings are new. Closed sets list `null` among their values (`"enum": ["space", "tab", null]`), or
+the project settings file (`.nginx-conf-lang.toml`, A132) is declared with a `null` default, so
+the server can tell "not set" from "set to the default" and let the project file win (A38). For
+the file the extension contributes `tomlValidation`, which the Even Better TOML extension reads
+(D104). That one sends the URL to its server as written, so it can't point into the VSIX: it names
+the `nginx-conf-lang.toml.schema.json` asset of the pinned release, and a unit test keeps the
+version in it equal to `serverVersion`. A `#:schema` comment in the file overrides it. The server
+no longer releases a JSON schema of the editor's settings (A134), so a unit test reads the bundled
+TOML schema, converts its kebab-case keys to camelCase, and checks that every key is declared,
+with the schema's ranges and values, so bumping the pinned server shows which settings are new. Closed sets list `null` among their values (`"enum": ["space", "tab", null]`), or
 the declared default would fail its own enum.
 
 The formatter's options (`format.indentStyle`, `format.indentWidth` 1 to 8, `format.lineWidth` 40

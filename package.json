@@ -27,7 +27,7 @@
   "extensionKind": [
     "workspace"
   ],
-  "serverVersion": "0.2.0",
+  "serverVersion": "0.3.0",
   "activationEvents": [],
   "main": "./dist/extension.js",
   "contributes": {
@@ -58,13 +58,6 @@
           "**/nginx/**/*.template"
         ],
         "configuration": "./language-configuration.json"
-      },
-      {
-        "id": "jsonc",
-        "filenames": [
-          "nginx-conf-lang.json",
-          ".nginx-conf-lang.json"
-        ]
       }
     ],
     "grammars": [
@@ -87,22 +80,12 @@
         }
       }
     ],
-    "jsonValidation": [
-      {
-        "fileMatch": [
-          "nginx-conf-lang.json",
-          ".nginx-conf-lang.json"
-        ],
-        "url": "./server/nginx-conf-lang.schema.json"
-      }
-    ],
     "tomlValidation": [
       {
         "fileMatch": [
-          "nginx-conf-lang.toml",
           ".nginx-conf-lang.toml"
         ],
-        "url": "https://github.com/tadams42/nginx-conf-lang/releases/download/v0.2.0/nginx-conf-lang.toml.schema.json"
+        "url": "https://github.com/tadams42/nginx-conf-lang/releases/download/v0.3.0/nginx-conf-lang.toml.schema.json"
       }
     ],
     "configurationDefaults": {

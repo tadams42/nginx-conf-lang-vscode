@@ -4,7 +4,7 @@ import { fileName, render, type StatusParams } from './status';
 
 const site = 'file:///srv/site/conf.d/site.conf';
 const root = 'file:///srv/site/nginx.conf';
-const toml = 'file:///srv/site/nginx-conf-lang.toml';
+const toml = 'file:///srv/site/.nginx-conf-lang.toml';
 
 function status(overrides: Partial<StatusParams> = {}): StatusParams {
   return {

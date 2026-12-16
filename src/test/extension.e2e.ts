@@ -10,8 +10,7 @@ import * as vscode from 'vscode';
 
 const root = path.join(__dirname, '..', '..');
 const fixture = vscode.Uri.file(path.join(root, 'test-fixtures', 'nginx.conf'));
-const projectFile = path.join(root, 'test-fixtures', 'nginx-conf-lang.json');
-const tomlProjectFile = path.join(root, 'test-fixtures', 'nginx-conf-lang.toml');
+const projectFile = path.join(root, 'test-fixtures', '.nginx-conf-lang.toml');
 // An Apache file that the conf.d pattern claims as nginx, though it isn't (A125).
 const foreign = vscode.Uri.file(path.join(root, 'test-fixtures', 'conf.d', 'apache.conf'));
 
@@ -146,58 +145,20 @@ suite('nginx-conf-lang', () => {
         'formatting with editor settings',
       );
 
-      // The settings file wins over the editor for format.* (A77).
-      await writeFile(
-        projectFile,
-        '{\n  // tabs from the editor stay\n  "format": { "indentWidth": 3, },\n}\n',
-      );
+      // The settings file wins over the editor for format.* (A77); tabs from the editor stay.
+      await writeFile(projectFile, '[format]\nindent-width = 3\n');
       await formatsAs(
         document,
         await fmt('--indent-style', 'tab', '--indent-width', '3', '--line-width', '80'),
-        'formatting with nginx-conf-lang.json',
-      );
-
-      // In one directory the TOML file wins over the JSON one (A129), its keys in kebab-case.
-      await writeFile(tomlProjectFile, '[format]\nindent-width = 2\n');
-      await formatsAs(
-        document,
-        await fmt('--indent-style', 'tab', '--indent-width', '2', '--line-width', '80'),
-        'formatting with nginx-conf-lang.toml',
+        'formatting with .nginx-conf-lang.toml',
       );
     } finally {
-      await rm(tomlProjectFile, { force: true });
       await rm(projectFile, { force: true });
       for (const key of ['format.indentStyle', 'format.indentWidth', 'format.lineWidth']) {
         await settings().update(key, undefined, global);
       }
     }
     await formatsAs(document, await fmt(), 'default formatting again');
-  });
-
-  test('validates nginx-conf-lang.json with the bundled schema', async () => {
-    try {
-      await writeFile(
-        projectFile,
-        '{\n  // a comment is fine\n  "format": { "indentWidth": 9 },\n}\n',
-      );
-      const file = await vscode.workspace.openTextDocument(projectFile);
-      assert.strictEqual(file.languageId, 'jsonc');
-      await vscode.window.showTextDocument(file);
-      const diagnostics = await eventually(async () => {
-        const found = vscode.languages.getDiagnostics(file.uri);
-        return found.length > 0 ? found : undefined;
-      }, 'schema diagnostics');
-      const described = diagnostics.map((d) => `${d.source}: ${d.message}`).join('; ');
-      // The server reports it too; the schema's error is the one that needs no server.
-      assert.ok(
-        diagnostics.some((d) => d.source !== 'nginx-conf' && file.getText(d.range) === '9'),
-        described,
-      );
-      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
-    } finally {
-      await rm(projectFile, { force: true });
-    }
-    await vscode.window.showTextDocument(document);
   });
 
   test('reports the status of a root', async () => {

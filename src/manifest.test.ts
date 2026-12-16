@@ -6,11 +6,12 @@ import { describe, expect, it } from 'vitest';
 const root = join(__dirname, '..');
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const declared: Record<string, unknown> = manifest.contributes.configuration.properties;
-const schemaPath = join(root, 'server', 'nginx-conf-lang.schema.json');
+const schemaPath = join(root, 'server', 'nginx-conf-lang.toml.schema.json');
 
 interface Schema {
   properties?: Record<string, Schema>;
   definitions?: Record<string, Schema>;
+  allOf?: Schema[];
   anyOf?: Schema[];
   oneOf?: Schema[];
   $ref?: string;
@@ -20,13 +21,22 @@ interface Schema {
   maximum?: number;
 }
 
-/** The definition a node refers to, directly or as one branch of an `anyOf` with `null`. */
+/** The definition a node refers to, directly or through `allOf` or `anyOf`. */
 function definition(schema: Schema, node: Schema): Schema | undefined {
-  const ref = node.$ref ?? node.anyOf?.find((n) => n.$ref)?.$ref;
+  const ref =
+    node.$ref ?? (node.allOf ?? node.anyOf)?.find((n) => n.$ref)?.$ref;
   return ref ? schema.definitions?.[ref.replace('#/definitions/', '')] : undefined;
 }
 
-/** Every leaf of the server's settings schema, by dotted key (`diagnostics.disabled`). */
+/** `indent-style` as the editor's settings spell it: `indentStyle`. */
+function camel(key: string): string {
+  return key.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
+
+/**
+ * Every leaf of the settings file's schema, by dotted key in the editor's spelling
+ * (`format.indentStyle`); the file spells keys in kebab-case.
+ */
 function schemaLeaves(schema: Schema): Map<string, Schema> {
   const leaves = new Map<string, Schema>();
   for (const [key, node] of Object.entries(schema.properties ?? {})) {
@@ -36,10 +46,10 @@ function schemaLeaves(schema: Schema): Map<string, Schema> {
     const nested = definition(schema, node)?.properties;
     if (nested) {
       for (const [sub, leaf] of Object.entries(nested)) {
-        leaves.set(`${key}.${sub}`, leaf);
+        leaves.set(`${camel(key)}.${camel(sub)}`, leaf);
       }
     } else {
-      leaves.set(key, node);
+      leaves.set(camel(key), node);
     }
   }
   return leaves;
@@ -58,11 +68,11 @@ describe('package.json', () => {
   });
 
   // Even Better TOML sends the URL to its server as written, so it can't be relative to the
-  // extension like jsonValidation's: it names the pinned release's asset instead (D104).
+  // extension: it names the pinned release's asset instead (D104).
   it('points tomlValidation at the pinned release', () => {
     expect(manifest.contributes.tomlValidation).toEqual([
       {
-        fileMatch: ['nginx-conf-lang.toml', '.nginx-conf-lang.toml'],
+        fileMatch: ['.nginx-conf-lang.toml'],
         url: `https://github.com/tadams42/nginx-conf-lang/releases/download/v${manifest.serverVersion}/nginx-conf-lang.toml.schema.json`,
       },
     ]);
@@ -78,7 +88,7 @@ describe('package.json', () => {
   });
 
   it.skipIf(!existsSync(schemaPath))(
-    'declares every key of the bundled server settings schema',
+    'declares every key of the bundled settings file schema',
     () => {
       const schema = JSON.parse(readFileSync(schemaPath, 'utf8')) as Schema;
       const keys = [...schemaLeaves(schema).keys()];
@@ -89,7 +99,7 @@ describe('package.json', () => {
   );
 
   it.skipIf(!existsSync(schemaPath))(
-    'declares the ranges and values the bundled server settings schema allows',
+    'declares the ranges and values the bundled settings file schema allows',
     () => {
       const schema = JSON.parse(readFileSync(schemaPath, 'utf8')) as Schema;
       for (const [key, leaf] of schemaLeaves(schema)) {

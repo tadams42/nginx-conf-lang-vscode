@@ -27,7 +27,7 @@ signing, which this repository doesn't do.
 | `scripts/targets.mjs`       | VS Code target → server release archive, a copy of the server's table       |
 | `scripts/fetch-server.mjs`  | puts the pinned server release for one target into `server/`                |
 | `scripts/package.mjs`       | one VSIX per target                                                         |
-| `server/`                   | downloaded, ignored by git: binary, notices, the two settings schemas       |
+| `server/`                   | downloaded, ignored by git: binary, notices, the settings file's schema     |
 | `test-fixtures/`            | the workspace the end-to-end tests open, with an Apache file in `conf.d/`   |
 
 The design is in `docs/design.md`. Decisions that involve the server (ids such as A84) are in the

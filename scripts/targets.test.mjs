@@ -51,8 +51,8 @@ describe('targets', () => {
   });
 
   it('downloads from the tag with a v', () => {
-    expect(assetUrl('0.1.0-rc.2', 'nginx-conf-lang.schema.json')).toBe(
-      'https://github.com/tadams42/nginx-conf-lang/releases/download/v0.1.0-rc.2/nginx-conf-lang.schema.json',
+    expect(assetUrl('0.1.0-rc.2', 'nginx-conf-lang.toml.schema.json')).toBe(
+      'https://github.com/tadams42/nginx-conf-lang/releases/download/v0.1.0-rc.2/nginx-conf-lang.toml.schema.json',
     );
   });
 

@@ -1,5 +1,13 @@
 ## unreleased
 
+- breaking: bundles `nginx-conf` 0.3.0, whose project settings file is `.nginx-conf-lang.toml`
+  only; `nginx-conf-lang.toml`, `.nginx-conf-lang.json` and `nginx-conf-lang.json` are no longer
+  read. Rename the file, and convert a JSON one to TOML with the keys in kebab-case. JSON
+  settings files are no longer validated
+- feat: every `.nginx-conf-lang.toml` in a workspace folder is read, each covering its own
+  directory, so a repository holding several servers' configurations can give each its own
+  `roots` and `path-mappings` (`nginx-conf` 0.3.0)
+
 ## v0.2.1 (2026-12-14)
 
 - build: published to the VS Code Marketplace and Open VSX by the release workflow, for every

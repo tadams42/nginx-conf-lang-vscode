@@ -24,8 +24,8 @@ export const TARGETS = {
 /** Files of the archive that go into the VSIX, next to the binary. */
 export const NOTICE_FILES = ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_CRATES.md'];
 
-/** The settings schemas, JSON then TOML, each a release asset of its own. */
-export const SCHEMA_ASSETS = ['nginx-conf-lang.schema.json', 'nginx-conf-lang.toml.schema.json'];
+/** The settings file's schema, a release asset of its own. */
+export const SCHEMA_ASSETS = ['nginx-conf-lang.toml.schema.json'];
 
 /**
  * @param {string} target VS Code target
